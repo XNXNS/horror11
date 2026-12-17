@@ -1,0 +1,2332 @@
+<!DOCTYPE html>
+<html lang="ko"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6ImU1MzJlZTE3NDhmMzVlYzA5NDhjNzI4ODgzMWYwYjZmZTU3OThhZWIiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwODM5MTI5OTIxOTg2MzA5MDQyMiIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjX2Q0ZTgxZTcyYTU2ZDA5MTlfbGFieXJpbnRoX29mX3NoYWRvd3MuaHRtbC05NzYifSwiZXhwIjoxNzk3NDgwNDc4LCJpYXQiOjE3OTc0NzY4NzgsImFsZyI6IlJTMjU2In0.nLlNcGqDGEcQx9_A0Ekc6u2unnauHp7wgGoucdJDoaOsun1kNoT09BBKO3pViJv4UOnJvNQlRyW2Oe_un-_OC30W0_YLvjknmiwCUK3iJ3n3wEqyc_VoBO_jp-Ytkaz6pulLl4mjRw8z9DXuP8_i5Y_auoEN3ENyRtyTgQdEHXP269R1PRvp5HAut071y81YyaQHMgmQ3N2JDbU5ikSaN9Yqdmthe9Pk2rBiJAiPBUMQDTUQnzCthkLnvf7eyxW5X2crWDziz3B8AblbCDnlU7tQY8nEsG-3i2I5LNXxP6eKvF_0lWb52AyJxMgVCmcPxHrFmnCWu8bNIEFPcfmIOA","c_d4e81e72a56d0919_labyrinth_of_shadows.html-976")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3.5-flash-lite","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025","gemini-3-flash-preview","gemini-3.8-flash"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>괴물에게서 도망치기</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&amp;family=Creepster&amp;display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #050505;
+            color: #e5e5e5;
+        }
+        /* Bloodbath Horror Filter (vivid crimson & high contrast) */
+        #gameContainer canvas {
+            filter: grayscale(0.18) contrast(1.28) saturate(1.45) brightness(0.92);
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .btn-blood {
+            background: linear-gradient(135deg, #7f1d1d 0%, #450a0a 100%);
+            border: 1px solid #991b1b;
+            box-shadow: 0 4px 15px rgba(153, 27, 27, 0.4);
+            transition: all 0.2s ease;
+        }
+        .btn-blood:hover {
+            background: linear-gradient(135deg, #991b1b 0%, #7f1d1d 100%);
+            box-shadow: 0 6px 20px rgba(220, 38, 38, 0.6);
+            transform: translateY(-1px);
+        }
+        .btn-blood:active {
+            transform: translateY(1px);
+        }
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .danger-pulse {
+            animation: heartbeat 0.6s infinite;
+            box-shadow: inset 0 0 100px rgba(220, 38, 38, 0.6);
+        }
+        /* D-pad styling for mobile */
+        .dpad-btn {
+            background: rgba(30, 30, 30, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(4px);
+            active: bg-red-900/60;
+        }
+    </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.pointer-events-auto{pointer-events:auto}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0px}.bottom-24{bottom:6rem}.left-1\/2{left:50%}.top-1\/2{top:50%}.z-10{z-index:10}.z-20{z-index:20}.z-30{z-index:30}.z-\[9\]{z-index:9}.mb-1{margin-bottom:0.25rem}.mb-1\.5{margin-bottom:0.375rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mb-5{margin-bottom:1.25rem}.mb-6{margin-bottom:1.5rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-2{margin-top:0.5rem}.mt-2\.5{margin-top:0.625rem}.block{display:block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-12{height:3rem}.h-2{height:0.5rem}.h-2\.5{height:0.625rem}.h-24{height:6rem}.h-40{height:10rem}.h-full{height:100%}.h-screen{height:100vh}.max-h-28{max-height:7rem}.w-12{width:3rem}.w-2{width:0.5rem}.w-24{width:6rem}.w-\[46\%\]{width:46%}.w-\[8\%\]{width:8%}.w-full{width:100%}.w-screen{width:100vw}.min-w-\[120px\]{min-width:120px}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.-translate-y-1\/2{--tw-translate-y:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.flex-col{flex-direction:column}.items-start{align-items:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-3{gap:0.75rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-l-2{border-left-width:2px}.border-r-2{border-right-width:2px}.border-amber-500\/50{border-color:rgb(245 158 11 / 0.5)}.border-amber-500\/70{border-color:rgb(245 158 11 / 0.7)}.border-amber-700\/60{border-color:rgb(180 83 9 / 0.6)}.border-emerald-500\/70{border-color:rgb(16 185 129 / 0.7)}.border-gray-600{--tw-border-opacity:1;border-color:rgb(75 85 99 / var(--tw-border-opacity, 1))}.border-gray-700\/50{border-color:rgb(55 65 81 / 0.5)}.border-red-700\/80{border-color:rgb(185 28 28 / 0.8)}.border-red-800\/80{border-color:rgb(153 27 27 / 0.8)}.border-red-900\/50{border-color:rgb(127 29 29 / 0.5)}.border-red-900\/80{border-color:rgb(127 29 29 / 0.8)}.border-zinc-500{--tw-border-opacity:1;border-color:rgb(113 113 122 / var(--tw-border-opacity, 1))}.border-zinc-500\/70{border-color:rgb(113 113 122 / 0.7)}.border-zinc-600{--tw-border-opacity:1;border-color:rgb(82 82 91 / var(--tw-border-opacity, 1))}.border-zinc-700{--tw-border-opacity:1;border-color:rgb(63 63 70 / var(--tw-border-opacity, 1))}.border-zinc-800{--tw-border-opacity:1;border-color:rgb(39 39 42 / var(--tw-border-opacity, 1))}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.bg-amber-900\/80{background-color:rgb(120 53 15 / 0.8)}.bg-black{--tw-bg-opacity:1;background-color:rgb(0 0 0 / var(--tw-bg-opacity, 1))}.bg-black\/60{background-color:rgb(0 0 0 / 0.6)}.bg-black\/70{background-color:rgb(0 0 0 / 0.7)}.bg-black\/80{background-color:rgb(0 0 0 / 0.8)}.bg-black\/85{background-color:rgb(0 0 0 / 0.85)}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153 / var(--tw-bg-opacity, 1))}.bg-gray-800{--tw-bg-opacity:1;background-color:rgb(31 41 55 / var(--tw-bg-opacity, 1))}.bg-red-800{--tw-bg-opacity:1;background-color:rgb(153 27 27 / var(--tw-bg-opacity, 1))}.bg-red-950\/75{background-color:rgb(69 10 10 / 0.75)}.bg-white\/60{background-color:rgb(255 255 255 / 0.6)}.bg-zinc-700{--tw-bg-opacity:1;background-color:rgb(63 63 70 / var(--tw-bg-opacity, 1))}.bg-zinc-800{--tw-bg-opacity:1;background-color:rgb(39 39 42 / var(--tw-bg-opacity, 1))}.bg-zinc-900{--tw-bg-opacity:1;background-color:rgb(24 24 27 / var(--tw-bg-opacity, 1))}.bg-zinc-900\/70{background-color:rgb(24 24 27 / 0.7)}.bg-zinc-900\/90{background-color:rgb(24 24 27 / 0.9)}.bg-zinc-950{--tw-bg-opacity:1;background-color:rgb(9 9 11 / var(--tw-bg-opacity, 1))}.bg-zinc-950\/90{background-color:rgb(9 9 11 / 0.9)}.p-1{padding:0.25rem}.p-2{padding:0.5rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.p-6{padding:1.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-4{padding-top:1rem;padding-bottom:1rem}.pb-2{padding-bottom:0.5rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-black{font-weight:900}.font-bold{font-weight:700}.tracking-wider{letter-spacing:0.05em}.tracking-widest{letter-spacing:0.1em}.text-amber-200{--tw-text-opacity:1;color:rgb(253 230 138 / var(--tw-text-opacity, 1))}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-gray-200{--tw-text-opacity:1;color:rgb(229 231 235 / var(--tw-text-opacity, 1))}.text-gray-300{--tw-text-opacity:1;color:rgb(209 213 219 / var(--tw-text-opacity, 1))}.text-gray-400{--tw-text-opacity:1;color:rgb(156 163 175 / var(--tw-text-opacity, 1))}.text-red-300\/90{color:rgb(252 165 165 / 0.9)}.text-red-500{--tw-text-opacity:1;color:rgb(239 68 68 / var(--tw-text-opacity, 1))}.text-red-600{--tw-text-opacity:1;color:rgb(220 38 38 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-zinc-500{--tw-text-opacity:1;color:rgb(113 113 122 / var(--tw-text-opacity, 1))}.opacity-0{opacity:0}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-\[0_0_15px_rgba\(255\2c 255\2c 255\2c 0\.12\)\]{--tw-shadow:0 0 15px rgba(255,255,255,0.12);--tw-shadow-colored:0 0 15px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-\[0_0_25px_rgba\(185\2c 28\2c 28\2c 0\.45\)\]{--tw-shadow:0 0 25px rgba(185,28,28,0.45);--tw-shadow-colored:0 0 25px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-\[0_0_40px_rgba\(185\2c 28\2c 28\2c 0\.45\)\]{--tw-shadow:0 0 40px rgba(185,28,28,0.45);--tw-shadow-colored:0 0 40px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-\[0_0_50px_rgba\(185\2c 28\2c 28\2c 0\.45\)\]{--tw-shadow:0 0 50px rgba(185,28,28,0.45);--tw-shadow-colored:0 0 50px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-opacity{transition-property:opacity;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-100{transition-duration:100ms}.duration-150{transition-duration:150ms}.duration-300{transition-duration:300ms}.hover\:bg-amber-700:hover{--tw-bg-opacity:1;background-color:rgb(180 83 9 / var(--tw-bg-opacity, 1))}.hover\:bg-red-700:hover{--tw-bg-opacity:1;background-color:rgb(185 28 28 / var(--tw-bg-opacity, 1))}.hover\:bg-zinc-700:hover{--tw-bg-opacity:1;background-color:rgb(63 63 70 / var(--tw-bg-opacity, 1))}.hover\:bg-zinc-800:hover{--tw-bg-opacity:1;background-color:rgb(39 39 42 / var(--tw-bg-opacity, 1))}.hover\:opacity-100:hover{opacity:1}.focus\:border-red-500:focus{--tw-border-opacity:1;border-color:rgb(239 68 68 / var(--tw-border-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.active\:bg-red-800:active{--tw-bg-opacity:1;background-color:rgb(153 27 27 / var(--tw-bg-opacity, 1))}.disabled\:opacity-40:disabled{opacity:0.4}@media (min-width: 640px){.sm\:h-28{height:7rem}.sm\:w-28{width:7rem}.sm\:text-5xl{font-size:3rem;line-height:1}.sm\:opacity-40{opacity:0.4}}</style></head>
+<body class="w-screen h-screen relative bg-black overflow-hidden">
+
+    <!-- 3D Game Container -->
+    <div id="gameContainer" class="w-full h-full"><canvas width="1185" height="1035" style="display: block; width: 948px; height: 828px;"></canvas></div>
+
+    <!-- Danger Vignette Overlay -->
+    <div id="dangerOverlay" class="pointer-events-none fixed inset-0 transition-opacity duration-300 opacity-0" style="box-shadow: inset 0 0 120px rgba(220, 38, 38, 0.85);"></div>
+
+    <!-- Closet Hiding Overlay (Blocks view while inside closet) -->
+    <div id="closetOverlay" class="hidden pointer-events-none fixed inset-0 z-[9] flex" style="background: radial-gradient(circle, rgba(0,0,0,0.65) 0%, #000000 55%);">
+        <div class="w-[46%] h-full bg-black border-r-2 border-zinc-800"></div>
+        <div class="w-[8%] h-full bg-black/85"></div>
+        <div class="w-[46%] h-full bg-black border-l-2 border-zinc-800"></div>
+    </div>
+
+    <!-- Center Crosshair (1st Person) -->
+    <div id="crosshair" class="hidden pointer-events-none fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-white/60 z-10"></div>
+
+    <!-- In-Game HUD -->
+    <div id="hud" class="hidden pointer-events-none fixed inset-0 p-4 flex flex-col justify-between z-10">
+        <!-- Top Bar -->
+        <div class="flex justify-between items-start gap-2">
+            <!-- Left: Lives & Player -->
+            <div class="bg-black/70 backdrop-blur-md border border-red-900/50 rounded-xl p-3 shadow-lg">
+                <div class="text-xs text-gray-400 font-bold mb-1" id="hudNickname">생존자</div>
+                <div class="flex items-center gap-1" id="hudLives">
+                    <!-- Hearts injected via JS -->
+                </div>
+            </div>
+
+            <!-- Center: Timer & Evidence -->
+            <div class="bg-black/70 backdrop-blur-md border border-gray-700/50 rounded-xl px-4 py-2 text-center shadow-lg">
+                <div class="text-2xl font-black tracking-widest text-red-500 font-mono" id="hudTimer">00:00.0</div>
+                <div class="text-xs text-amber-400 font-bold mt-0.5 flex items-center justify-center gap-1">
+                    <span>📄 증거물:</span>
+                    <span id="hudEvidence">0 / 10</span>
+                </div>
+                <div id="hideStatus" class="hidden text-[11px] font-bold text-emerald-400 mt-0.5">🚪 옷장에 숨는 중 (E로 나오기)</div>
+            </div>
+
+            <!-- Right: Flashlight Battery -->
+            <div class="bg-black/70 backdrop-blur-md border border-gray-700/50 rounded-xl p-3 shadow-lg min-w-[120px]">
+                <div class="flex justify-between items-center text-xs font-bold mb-1">
+                    <span id="flashlightIcon">🔦 OFF</span>
+                    <span id="batteryPercent" class="text-amber-300">100%</span>
+                </div>
+                <div class="w-full h-2.5 bg-gray-800 rounded-full overflow-hidden border border-gray-600">
+                    <div id="batteryBar" class="h-full bg-amber-400 transition-all duration-150" style="width: 100%;"></div>
+                </div>
+                <div class="flex justify-between items-center text-xs font-bold mt-2 mb-1">
+                    <span class="text-emerald-300">⚡ 스테미나</span>
+                    <span id="staminaPercent" class="text-emerald-300">100%</span>
+                </div>
+                <div class="w-full h-2 bg-gray-800 rounded-full overflow-hidden border border-gray-600">
+                    <div id="staminaBar" class="h-full bg-emerald-400 transition-all duration-100" style="width: 100%;"></div>
+                </div>
+                <div class="text-[10px] text-gray-400 text-right mt-1">[WASD/↑↓←→] 이동 · [Space] 달리기</div>
+                <div class="text-[10px] text-gray-400 text-right">[마우스] 시선 · [좌클릭] 손전등 · [E] 숨기</div>
+            </div>
+        </div>
+
+        <!-- Interact Prompt (Closet) -->
+        <div id="interactPrompt" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 bg-black/80 border border-emerald-500/70 rounded-xl px-4 py-2 text-emerald-400 font-bold text-sm pointer-events-none">
+            [E] 옷장에 숨기
+        </div>
+
+        <!-- Tutorial Prompt -->
+        <div id="tutorialPrompt" class="hidden fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-black/85 border border-amber-500/70 rounded-2xl px-6 py-4 text-center shadow-2xl pointer-events-none">
+            <div class="text-amber-400 font-black text-lg mb-1">튜토리얼</div>
+            <div class="text-white text-sm font-bold">화면 좌클릭으로 손전등을 밝히세요</div>
+        </div>
+
+        <!-- Bottom Bar: Mobile Controls & Hint -->
+        <div class="flex justify-between items-end w-full pb-2">
+            <!-- Monochrome Radar + Mobile D-Pad -->
+            <div class="flex items-end gap-3">
+                <!-- Monochrome Radar -->
+                <div class="pointer-events-none bg-black/85 border border-zinc-500/70 rounded-full p-1 shadow-[0_0_15px_rgba(255,255,255,0.12)]">
+                    <canvas id="radarCanvas" width="120" height="120" class="w-24 h-24 sm:w-28 sm:h-28 rounded-full block"></canvas>
+                </div>
+
+                <!-- Mobile D-Pad (Visible on small screens / touch) -->
+                <div class="pointer-events-auto grid grid-cols-3 gap-1.5 sm:opacity-40 hover:opacity-100 transition-opacity">
+                    <div></div>
+                    <button id="btnUp" class="dpad-btn w-12 h-12 rounded-xl flex items-center justify-center text-white text-xl font-bold active:bg-red-800">▲</button>
+                    <div></div>
+                    <button id="btnLeft" class="dpad-btn w-12 h-12 rounded-xl flex items-center justify-center text-white text-xl font-bold active:bg-red-800">◀</button>
+                    <button id="btnDown" class="dpad-btn w-12 h-12 rounded-xl flex items-center justify-center text-white text-xl font-bold active:bg-red-800">▼</button>
+                    <button id="btnRight" class="dpad-btn w-12 h-12 rounded-xl flex items-center justify-center text-white text-xl font-bold active:bg-red-800">▶</button>
+                </div>
+            </div>
+
+            <!-- Flashlight Toggle Button for Mobile -->
+            <div class="pointer-events-auto flex flex-col items-end gap-2">
+                <button id="btnFlashlight" class="bg-amber-900/80 hover:bg-amber-700 border border-amber-500/50 text-amber-200 px-5 py-3 rounded-2xl font-bold text-sm shadow-lg active:scale-95 transition">
+                    🔦 손전등 (F)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Start Screen Overlay -->
+    <div id="startScreen" class="fixed inset-0 flex items-center justify-center p-4 z-20 overflow-y-auto" style="background: radial-gradient(circle at center, #3b0505 0%, #160202 55%, #050000 100%);">
+        <div class="max-w-md w-full bg-red-950/75 border border-red-700/80 rounded-2xl p-6 shadow-[0_0_50px_rgba(185,28,28,0.45)] backdrop-blur-sm text-center">
+            <!-- Horror SVG Thumbnail -->
+            <div class="relative w-full h-40 mb-4 rounded-xl overflow-hidden border border-red-900/80 shadow-[0_0_25px_rgba(185,28,28,0.45)] bg-black">
+                <svg viewBox="0 0 400 180" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <radialGradient id="horrorBg" cx="50%" cy="45%" r="65%">
+                            <stop offset="0%" stop-color="#450a0a"></stop>
+                            <stop offset="55%" stop-color="#140303"></stop>
+                            <stop offset="100%" stop-color="#000000"></stop>
+                        </radialGradient>
+                        <filter id="glow">
+                            <feGaussianBlur stdDeviation="3.5" result="coloredBlur"></feGaussianBlur>
+                            <feMerge>
+                                <feMergeNode in="coloredBlur"></feMergeNode>
+                                <feMergeNode in="SourceGraphic"></feMergeNode>
+                            </feMerge>
+                        </filter>
+                    </defs>
+                    <rect width="400" height="180" fill="url(#horrorBg)"></rect>
+                    <!-- Corridor Perspective Lines -->
+                    <polygon points="0,0 130,55 130,125 0,180" fill="#0d0d0d" opacity="0.85"></polygon>
+                    <polygon points="400,0 270,55 270,125 400,180" fill="#0d0d0d" opacity="0.85"></polygon>
+                    <rect x="130" y="55" width="140" height="70" fill="#050505"></rect>
+                    <!-- Blood Splatters & Drips -->
+                    <path d="M25,0 L25,52 C25,58 31,58 31,52 L31,0 Z" fill="#7f1d1d" opacity="0.85"></path>
+                    <path d="M88,0 L88,28 C88,33 93,33 93,28 L93,0 Z" fill="#991b1b" opacity="0.8"></path>
+                    <path d="M312,0 L312,68 C312,75 319,75 319,68 L319,0 Z" fill="#7f1d1d" opacity="0.9"></path>
+                    <path d="M358,0 L358,36 C358,41 363,41 363,36 L363,0 Z" fill="#991b1b" opacity="0.75"></path>
+                    <!-- Monster Silhouette -->
+                    <ellipse cx="200" cy="148" rx="34" ry="52" fill="#030303"></ellipse>
+                    <circle cx="200" cy="84" r="21" fill="#030303"></circle>
+                    <!-- Glowing Eyes -->
+                    <circle cx="192" cy="81" r="3.2" fill="#ffffff" filter="url(#glow)"></circle>
+                    <circle cx="208" cy="81" r="3.2" fill="#ffffff" filter="url(#glow)"></circle>
+                    <circle cx="192" cy="81" r="1.3" fill="#ef4444"></circle>
+                    <circle cx="208" cy="81" r="1.3" fill="#ef4444"></circle>
+                    <!-- Subtle Scratch Lines -->
+                    <path d="M150,20 L175,65 M162,15 L182,58 M174,18 L189,52" stroke="#991b1b" stroke-width="1.5" opacity="0.45"></path>
+                </svg>
+                <div class="absolute inset-0 pointer-events-none" style="box-shadow: inset 0 0 35px rgba(0,0,0,0.9);"></div>
+            </div>
+            <h1 class="horror-title text-4xl sm:text-5xl text-red-600 mb-2 tracking-wider">괴물에게서 도망치기</h1>
+            <p class="text-xs font-bold text-red-300/90 mb-5">(주의 : 많이 공포스러우므로 게임 시작에 유의해주세요.)</p>
+
+            <!-- Nickname Input -->
+            <div class="mb-4 text-left">
+                <label class="block text-xs font-bold text-gray-400 mb-1.5">생존자 닉네임</label>
+                <input type="text" id="nicknameInput" maxlength="12" placeholder="닉네임을 입력하세요..." class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-red-500 transition">
+            </div>
+
+            <!-- Multiplayer Room & Role Selection -->
+            <div class="mb-4 text-left bg-zinc-900/70 border border-zinc-800 rounded-xl p-3">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-xs font-bold text-gray-300">플레이 모드 (최대 5명 · 랜덤 괴물 1명)</span>
+                    <span id="mpStatus" class="text-[11px] text-gray-400">솔로 모드</span>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5 mb-2">
+                    <button id="modeSoloBtn" class="py-1.5 rounded-lg text-xs font-bold bg-zinc-700 text-white border border-zinc-500">솔로</button>
+                    <button id="modeHostBtn" class="py-1.5 rounded-lg text-xs font-bold bg-zinc-800 text-gray-300 border border-zinc-700">방 만들기</button>
+                    <button id="modeJoinBtn" class="py-1.5 rounded-lg text-xs font-bold bg-zinc-800 text-gray-300 border border-zinc-700">방 참가</button>
+                </div>
+                <div id="roomCodeWrap" class="hidden space-y-2">
+                    <div class="flex gap-1.5">
+                        <input type="text" id="roomCodeInput" maxlength="10" placeholder="방 ID 입력 (예: ROOM1)" class="flex-1 bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-red-500">
+                        <button id="refreshServersBtn" class="px-2.5 py-2 bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 rounded-lg text-[11px] text-gray-200 font-bold">새로고침</button>
+                    </div>
+                    <!-- Server List -->
+                    <div class="bg-zinc-950/90 border border-zinc-800 rounded-lg p-2">
+                        <div class="text-[10px] font-bold text-gray-400 mb-1">서버 목록 (2~5명)</div>
+                        <div id="serverList" class="space-y-1 max-h-28 overflow-y-auto text-[11px] text-gray-400">
+                            <div class="text-center py-2 text-zinc-500">서버 목록을 불러오는 중...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lobby Panel (Shown when waiting in a multiplayer room) -->
+            <div id="lobbyPanel" class="hidden mb-4 text-left bg-zinc-900/90 border border-amber-700/60 rounded-xl p-3">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-xs font-bold text-amber-400">대기실 · 방 ID: <span id="lobbyRoomId" class="text-white">-</span></span>
+                    <span id="lobbyCount" class="text-[11px] font-bold text-emerald-400">1 / 5명</span>
+                </div>
+                <div id="lobbyPlayers" class="space-y-1 mb-3 text-xs text-gray-200"></div>
+                <div class="flex gap-2">
+                    <button id="lobbyStartBtn" class="flex-1 py-2 rounded-lg bg-red-800 hover:bg-red-700 text-white text-xs font-black disabled:opacity-40" disabled="">게임 시작 (2명 이상)</button>
+                    <button id="lobbyLeaveBtn" class="px-3 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-gray-300 text-xs font-bold">나가기</button>
+                </div>
+            </div>
+
+            <button id="startBtn" class="btn-blood w-full py-3.5 rounded-xl text-white font-black text-lg tracking-wider">
+                미로에 입장하기
+            </button>
+            <button id="downloadBtn" class="mt-2.5 w-full py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-gray-300 font-bold text-xs transition">
+                💾 HTML 파일 다운로드
+            </button>
+        </div>
+    </div>
+
+    <!-- End Screen Overlay -->
+    <div id="endScreen" class="hidden fixed inset-0 flex items-center justify-center p-4 z-30" style="background: radial-gradient(circle at center, #3b0505 0%, #120202 60%, #000000 100%);">
+        <div class="max-w-sm w-full bg-zinc-950/90 border border-red-800/80 rounded-2xl p-6 shadow-[0_0_40px_rgba(185,28,28,0.45)] text-center">
+            <h2 id="endTitle" class="text-3xl font-black text-red-500 mb-2">게임 오버</h2>
+            <p id="endSubtitle" class="text-xs text-gray-300 mb-5">어둠 속에서 목숨을 모두 잃었습니다.</p>
+            <div class="grid grid-cols-2 gap-3 mb-6 bg-black/60 border border-zinc-800 rounded-xl p-3">
+                <div>
+                    <div class="text-[10px] text-gray-400">생존 시간</div>
+                    <div id="endTime" class="text-lg font-mono font-bold text-white">00:00.0</div>
+                </div>
+                <div>
+                    <div class="text-[10px] text-gray-400">수집한 증거물</div>
+                    <div id="endEvidence" class="text-lg font-mono font-bold text-amber-400">0 / 10</div>
+                </div>
+            </div>
+            <button id="restartBtn" class="btn-blood w-full py-3 rounded-xl text-white font-black text-base tracking-wider">
+                다시 도전하기
+            </button>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot, collection, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Setup optional cloud multiplayer sync (2-5 players, 1 random monster)
+        window.__mp = {
+            enabled: false,
+            db: null,
+            auth: null,
+            user: null,
+            userId: null,
+            appId: typeof __app_id !== 'undefined' ? __app_id : 'default-app-id',
+            roomRef: null,
+            unsub: null,
+            mode: 'SOLO', // 'SOLO' | 'HOST' | 'JOIN'
+            role: 'SURVIVOR', // 'SURVIVOR' | 'MONSTER'
+            roomCode: '',
+            remoteData: null,
+            onRoomUpdate: null
+        };
+
+        async function initMultiplayer() {
+            if (typeof __firebase_config === 'undefined') return;
+            try {
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                const auth = getAuth(app);
+                const db = getFirestore(app);
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                window.__mp.db = db;
+                window.__mp.auth = auth;
+                window.__mp.user = auth.currentUser;
+                window.__mp.userId = auth.currentUser?.uid || ('u_' + Math.random().toString(36).slice(2, 8));
+                window.__mp.enabled = true;
+                if (typeof window.__onMpReady === 'function') window.__onMpReady();
+            } catch (e) {
+                console.warn('Multiplayer init skipped:', e);
+            }
+        }
+        initMultiplayer();
+
+        window.__mpListRooms = async function () {
+            const mp = window.__mp;
+            if (!mp.enabled || !mp.user) return [];
+            try {
+                const colRef = collection(mp.db, 'artifacts', mp.appId, 'public', 'data', 'rooms');
+                const snap = await getDocs(colRef);
+                const rooms = [];
+                snap.forEach((d) => {
+                    const data = d.data();
+                    const playerCount = data.players ? Object.keys(data.players).length : 0;
+                    if (data.status === 'LOBBY' && playerCount < 5) {
+                        rooms.push({ id: d.id, count: playerCount, hostName: data.hostName || '방장' });
+                    }
+                });
+                return rooms;
+            } catch (e) {
+                console.warn('List rooms error:', e);
+                return [];
+            }
+        };
+
+        window.__mpJoinOrHost = async function (mode, roomCode, mazeData, playerName) {
+            const mp = window.__mp;
+            if (!mp.enabled || !mp.user) return { error: '온라인 서버가 연결되지 않았습니다.' };
+            const cleanCode = roomCode.trim().toUpperCase();
+            if (!cleanCode) return { error: '방 ID를 입력하세요.' };
+
+            const roomRef = doc(mp.db, 'artifacts', mp.appId, 'public', 'data', 'rooms', cleanCode);
+            mp.roomRef = roomRef;
+            mp.mode = mode;
+            mp.roomCode = cleanCode;
+            if (mp.unsub) mp.unsub();
+
+            const myPlayer = {
+                name: playerName,
+                x: 6, z: 6, yaw: 0,
+                isHiding: false,
+                flashlightOn: false,
+                role: 'SURVIVOR'
+            };
+
+            if (mode === 'HOST') {
+                const players = {};
+                players[mp.userId] = myPlayer;
+                await setDoc(roomRef, {
+                    status: 'LOBBY',
+                    hostId: mp.userId,
+                    hostName: playerName,
+                    maxPlayers: 5,
+                    monsterId: null,
+                    maze: JSON.stringify(mazeData),
+                    players,
+                    updatedAt: Date.now()
+                });
+            } else {
+                const snap = await getDoc(roomRef);
+                if (!snap.exists()) return { error: '방 ID를 찾을 수 없습니다.' };
+                const data = snap.data();
+                const players = data.players || {};
+                const count = Object.keys(players).length;
+                if (data.status !== 'LOBBY') return { error: '이미 게임이 시작된 방입니다.' };
+                if (count >= 5 && !players[mp.userId]) return { error: '방이 가득 찼습니다. (최대 5명)' };
+                players[mp.userId] = myPlayer;
+                await updateDoc(roomRef, { players, updatedAt: Date.now() });
+                mp.remoteData = { ...data, players };
+            }
+
+            mp.unsub = onSnapshot(roomRef, (snap) => {
+                if (snap.exists()) {
+                    mp.remoteData = snap.data();
+                    if (typeof mp.onRoomUpdate === 'function') mp.onRoomUpdate(mp.remoteData);
+                }
+            }, (err) => console.warn('Room sync error:', err));
+
+            return { ok: true, data: mp.remoteData };
+        };
+
+        window.__mpStartMatch = async function () {
+            const mp = window.__mp;
+            if (!mp.enabled || !mp.user || !mp.roomRef || !mp.remoteData) return;
+            const players = mp.remoteData.players || {};
+            const ids = Object.keys(players);
+            if (ids.length < 2) return;
+            // Randomly pick 1 monster among the 2-5 players
+            const monsterId = ids[Math.floor(Math.random() * ids.length)];
+            ids.forEach((id) => {
+                players[id].role = (id === monsterId) ? 'MONSTER' : 'SURVIVOR';
+            });
+            await updateDoc(mp.roomRef, {
+                status: 'PLAYING',
+                monsterId,
+                players,
+                updatedAt: Date.now()
+            });
+        };
+
+        window.__mpPushPlayerState = function (state) {
+            const mp = window.__mp;
+            if (!mp.enabled || !mp.user || !mp.roomRef) return;
+            const field = `players.${mp.userId}`;
+            updateDoc(mp.roomRef, { [field]: state, updatedAt: Date.now() }).catch(() => {});
+        };
+
+        window.__mpLeaveRoom = async function () {
+            const mp = window.__mp;
+            if (mp.unsub) { mp.unsub(); mp.unsub = null; }
+            mp.roomRef = null;
+            mp.remoteData = null;
+            mp.roomCode = '';
+        };
+    </script>
+    <script>
+        /**
+         * 무서운 게임 (3D First-Person Survival Horror)
+         * Three.js Single-file HTML5 Game
+         */
+        const container = document.getElementById('gameContainer');
+        const crosshair = document.getElementById('crosshair');
+        const interactPrompt = document.getElementById('interactPrompt');
+
+        // UI Elements
+        const startScreen = document.getElementById('startScreen');
+        const endScreen = document.getElementById('endScreen');
+        const hud = document.getElementById('hud');
+        const dangerOverlay = document.getElementById('dangerOverlay');
+        const closetOverlay = document.getElementById('closetOverlay');
+        const nicknameInput = document.getElementById('nicknameInput');
+        const hudNickname = document.getElementById('hudNickname');
+        const hudLives = document.getElementById('hudLives');
+        const hudTimer = document.getElementById('hudTimer');
+        const hudEvidence = document.getElementById('hudEvidence');
+        const flashlightIcon = document.getElementById('flashlightIcon');
+        const batteryPercent = document.getElementById('batteryPercent');
+        const batteryBar = document.getElementById('batteryBar');
+        const staminaPercent = document.getElementById('staminaPercent');
+        const staminaBar = document.getElementById('staminaBar');
+        const tutorialPrompt = document.getElementById('tutorialPrompt');
+        const hideStatus = document.getElementById('hideStatus');
+        const radarCanvas = document.getElementById('radarCanvas');
+        const radarCtx = radarCanvas.getContext('2d');
+        const modeSoloBtn = document.getElementById('modeSoloBtn');
+        const modeHostBtn = document.getElementById('modeHostBtn');
+        const modeJoinBtn = document.getElementById('modeJoinBtn');
+        const roomCodeWrap = document.getElementById('roomCodeWrap');
+        const roomCodeInput = document.getElementById('roomCodeInput');
+        const mpStatus = document.getElementById('mpStatus');
+        const refreshServersBtn = document.getElementById('refreshServersBtn');
+        const serverList = document.getElementById('serverList');
+        const lobbyPanel = document.getElementById('lobbyPanel');
+        const lobbyRoomId = document.getElementById('lobbyRoomId');
+        const lobbyCount = document.getElementById('lobbyCount');
+        const lobbyPlayers = document.getElementById('lobbyPlayers');
+        const lobbyStartBtn = document.getElementById('lobbyStartBtn');
+        const lobbyLeaveBtn = document.getElementById('lobbyLeaveBtn');
+        let selectedMode = 'SOLO';
+        let syncTimer = 0;
+
+        // Three.js Setup (Bloodbath 1st-Person Horror)
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x1a0202);
+        scene.fog = new THREE.FogExp2(0x1a0202, 0.12);
+
+        const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.1, 100);
+        camera.rotation.order = 'YXZ';
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        container.appendChild(renderer.domElement);
+
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.12);
+        scene.add(ambientLight);
+        const hemiLight = new THREE.HemisphereLight(0xd4d4d4, 0x111111, 0.1);
+        scene.add(hemiLight);
+        const flashlight = new THREE.PointLight(0xffffff, 0.0, 28, 1.4);
+        scene.add(flashlight);
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // Game Constants & State
+        const MAZE_COLS = 19;
+        const MAZE_ROWS = 19;
+        const TILE_SIZE = 4;
+        const WALL_HEIGHT = 3.8;
+        const MAX_LIVES = 4;
+        const TOTAL_EVIDENCE = 10;
+
+        let gameState = 'START'; // 'START' | 'TUTORIAL' | 'PLAYING' | 'END'
+        let maze = [];
+        let playerNickname = '생존자';
+        let lives = MAX_LIVES;
+        let collectedEvidence = 0;
+        let elapsedTime = 0;
+        let lastTime = 0;
+        let invulnerableTimer = 0;
+        let shakeAmount = 0;
+        let heartbeatTimer = 0;
+        let isHiding = false;
+        let hideTimer = 0;
+        let isPointerLocked = false;
+        let isDraggingLook = false;
+        let lastMouseX = 0;
+        let lastMouseY = 0;
+
+        const keys = {};
+        const touchInput = { up: false, down: false, left: false, right: false };
+
+        let worldGroup = new THREE.Group();
+        scene.add(worldGroup);
+        let evidences = [];
+        let closets = [];
+
+        const player = {
+            x: TILE_SIZE * 1.5,
+            z: TILE_SIZE * 1.5,
+            yaw: 0,
+            pitch: 0,
+            radius: 0.45,
+            speed: 4.5,
+            sprintSpeed: 7.8,
+            flashlightOn: false,
+            battery: 100,
+            stamina: 100,
+            exhausted: false
+        };
+
+        const monster = {
+            x: TILE_SIZE * 10.5,
+            z: TILE_SIZE * 10.5,
+            targetX: TILE_SIZE * 10.5,
+            targetZ: TILE_SIZE * 10.5,
+            radius: 0.55,
+            baseSpeed: 2.8,
+            chaseSpeed: 5.0,
+            state: 'PATROL',
+            pathTimer: 0,
+            mesh: null
+        };
+        // Web Audio API (Simple Procedural SFX + Horror Ambience BGM)
+        let audioCtx = null;
+        let horrorBgmNodes = null;
+
+        function startHorrorBGM() {
+            if (!audioCtx || horrorBgmNodes) return;
+            try {
+                const master = audioCtx.createGain();
+                master.gain.value = 0.09;
+                master.connect(audioCtx.destination);
+
+                // Low dissonant drone (classic horror tension)
+                const osc1 = audioCtx.createOscillator();
+                osc1.type = 'sawtooth';
+                osc1.frequency.value = 46; // Low F#
+                const filter1 = audioCtx.createBiquadFilter();
+                filter1.type = 'lowpass';
+                filter1.frequency.value = 135;
+                osc1.connect(filter1);
+                filter1.connect(master);
+
+                const osc2 = audioCtx.createOscillator();
+                osc2.type = 'triangle';
+                osc2.frequency.value = 49; // Dissonant minor 2nd beat
+                const filter2 = audioCtx.createBiquadFilter();
+                filter2.type = 'lowpass';
+                filter2.frequency.value = 160;
+                osc2.connect(filter2);
+                filter2.connect(master);
+
+                // Slow eerie LFO modulating filter cutoff
+                const lfo = audioCtx.createOscillator();
+                lfo.type = 'sine';
+                lfo.frequency.value = 0.13;
+                const lfoGain = audioCtx.createGain();
+                lfoGain.gain.value = 55;
+                lfo.connect(lfoGain);
+                lfoGain.connect(filter1.frequency);
+
+                osc1.start();
+                osc2.start();
+                lfo.start();
+                horrorBgmNodes = { master, osc1, osc2, lfo };
+            } catch (e) {}
+        }
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (AudioCtx) audioCtx = new AudioCtx();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+            startHorrorBGM();
+        }
+        function playTone(freq, type = 'sine', duration = 0.12, volume = 0.08) {
+            if (!audioCtx) return;
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        function formatTime(sec) {
+            const m = Math.floor(sec / 60);
+            const s = Math.floor(sec % 60);
+            const ms = Math.floor((sec % 1) * 10);
+            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${ms}`;
+        }
+
+        function updateLivesHUD() {
+            hudLives.innerHTML = '';
+            for (let i = 0; i < MAX_LIVES; i++) {
+                const span = document.createElement('span');
+                span.textContent = i < lives ? '❤️' : '🖤';
+                span.className = 'text-base';
+                hudLives.appendChild(span);
+            }
+        }
+
+        function updateLighting() {
+            if (player.flashlightOn && player.battery > 0) {
+                ambientLight.intensity = 1.05;
+                hemiLight.intensity = 0.65;
+                flashlight.intensity = 1.4;
+                scene.fog.density = 0.025;
+            } else {
+                ambientLight.intensity = 0.12;
+                hemiLight.intensity = 0.1;
+                flashlight.intensity = 0.0;
+                scene.fog.density = 0.14;
+            }
+        }
+
+        function toggleFlashlight() {
+            if (gameState !== 'PLAYING' && gameState !== 'TUTORIAL') return;
+            if (!player.flashlightOn && player.battery <= 0) return;
+            player.flashlightOn = !player.flashlightOn;
+            updateLighting();
+            playTone(player.flashlightOn ? 520 : 320, 'square', 0.06, 0.04);
+            if (gameState === 'TUTORIAL' && player.flashlightOn) {
+                gameState = 'PLAYING';
+                elapsedTime = 0;
+                tutorialPrompt.classList.add('hidden');
+            }
+        }
+
+        function toggleHide() {
+            if (isHiding) {
+                isHiding = false;
+                hideTimer = 0;
+                hideStatus.classList.add('hidden');
+                closetOverlay.classList.add('hidden');
+                return;
+            }
+            for (const c of closets) {
+                if (Math.hypot(player.x - c.x, player.z - c.z) < 2.2) {
+                    isHiding = true;
+                    hideTimer = 3.0;
+                    hideStatus.classList.remove('hidden');
+                    closetOverlay.classList.remove('hidden');
+                    hideStatus.textContent = `🚪 옷장에 숨는 중 (3.0초 후 강제 퇴장)`;
+                    playTone(180, 'triangle', 0.15, 0.08);
+                    // Push monster away when hiding
+                    const away = getRandomEmptyCell(TILE_SIZE * 7);
+                    monster.x = away.x;
+                    monster.z = away.z;
+                    monster.state = 'PATROL';
+                    return;
+                }
+            }
+        }
+
+        function generateMaze(cols, rows) {
+            const grid = Array.from({ length: rows }, () => Array(cols).fill(1));
+            const stack = [[1, 1]];
+            grid[1][1] = 0;
+            const dirs = [[0, -2], [2, 0], [0, 2], [-2, 0]];
+            while (stack.length > 0) {
+                const [cx, cy] = stack[stack.length - 1];
+                const shuffled = dirs.slice().sort(() => Math.random() - 0.5);
+                let carved = false;
+                for (const [dx, dy] of shuffled) {
+                    const nx = cx + dx;
+                    const ny = cy + dy;
+                    if (nx > 0 && nx < cols - 1 && ny > 0 && ny < rows - 1 && grid[ny][nx] === 1) {
+                        grid[cy + dy / 2][cx + dx / 2] = 0;
+                        grid[ny][nx] = 0;
+                        stack.push([nx, ny]);
+                        carved = true;
+                        break;
+                    }
+                }
+                if (!carved) stack.pop();
+            }
+            return grid;
+        }
+
+        function getRandomEmptyCell(minDistFromStart = 0) {
+            const startX = TILE_SIZE * 1.5;
+            const startZ = TILE_SIZE * 1.5;
+            for (let tries = 0; tries < 500; tries++) {
+                const c = 1 + Math.floor(Math.random() * (MAZE_COLS - 2));
+                const r = 1 + Math.floor(Math.random() * (MAZE_ROWS - 2));
+                if (maze[r] && maze[r][c] === 0) {
+                    const x = (c + 0.5) * TILE_SIZE;
+                    const z = (r + 0.5) * TILE_SIZE;
+                    if (Math.hypot(x - startX, z - startZ) >= minDistFromStart) {
+                        return { x, z };
+                    }
+                }
+            }
+            return { x: startX, z: startZ };
+        }
+
+        function isWallAt(x, z) {
+            const c = Math.floor(x / TILE_SIZE);
+            const r = Math.floor(z / TILE_SIZE);
+            if (r < 0 || r >= MAZE_ROWS || c < 0 || c >= MAZE_COLS) return true;
+            return maze[r][c] === 1;
+        }
+
+        function moveEntityWithCollision(entity, dx, dz) {
+            const r = entity.radius || 0.5;
+            const nextX = entity.x + dx;
+            if (!isWallAt(nextX - r, entity.z - r) && !isWallAt(nextX + r, entity.z - r) &&
+                !isWallAt(nextX - r, entity.z + r) && !isWallAt(nextX + r, entity.z + r)) {
+                entity.x = nextX;
+            }
+            const nextZ = entity.z + dz;
+            if (!isWallAt(entity.x - r, nextZ - r) && !isWallAt(entity.x + r, nextZ - r) &&
+                !isWallAt(entity.x - r, nextZ + r) && !isWallAt(entity.x + r, nextZ + r)) {
+                entity.z = nextZ;
+            }
+        }
+
+        function createBloodWallTexture() {
+            const c = document.createElement('canvas');
+            c.width = 256;
+            c.height = 256;
+            const ctx = c.getContext('2d');
+
+            // Deep red blood-soaked wall base
+            ctx.fillStyle = '#4a0707';
+            ctx.fillRect(0, 0, 256, 256);
+            for (let i = 0; i < 600; i++) {
+                const r = 55 + Math.floor(Math.random() * 55);
+                const g = 4 + Math.floor(Math.random() * 14);
+                const b = 4 + Math.floor(Math.random() * 14);
+                ctx.fillStyle = `rgba(${r},${g},${b},0.35)`;
+                ctx.fillRect(Math.random() * 256, Math.random() * 256, 4 + Math.random() * 8, 4 + Math.random() * 8);
+            }
+
+            // Blood splatters & dripping stains
+            const splatters = 2 + Math.floor(Math.random() * 3);
+            for (let s = 0; s < splatters; s++) {
+                const bx = 25 + Math.random() * 206;
+                const by = 40 + Math.random() * 140;
+                const rad = 14 + Math.random() * 26;
+                const grad = ctx.createRadialGradient(bx, by, 2, bx, by, rad);
+                grad.addColorStop(0, 'rgba(135, 10, 10, 0.92)');
+                grad.addColorStop(0.6, 'rgba(90, 6, 6, 0.72)');
+                grad.addColorStop(1, 'rgba(60, 0, 0, 0)');
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.arc(bx, by, rad, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Drips
+                const drips = 2 + Math.floor(Math.random() * 4);
+                for (let d = 0; d < drips; d++) {
+                    const dx = bx + (Math.random() - 0.5) * rad * 1.1;
+                    const len = 25 + Math.random() * 85;
+                    ctx.strokeStyle = 'rgba(110, 5, 5, 0.85)';
+                    ctx.lineWidth = 2 + Math.random() * 3.5;
+                    ctx.beginPath();
+                    ctx.moveTo(dx, by);
+                    ctx.lineTo(dx, Math.min(256, by + len));
+                    ctx.stroke();
+                }
+            }
+
+            // Creepy handwritten blood messages ("살려주세요")
+            const lines = 2 + Math.floor(Math.random() * 3);
+            for (let l = 0; l < lines; l++) {
+                ctx.save();
+                const tx = 18 + Math.random() * 75;
+                const ty = 45 + l * 60 + (Math.random() - 0.5) * 20;
+                const angle = (Math.random() - 0.5) * 0.28;
+                ctx.translate(tx, ty);
+                ctx.rotate(angle);
+                const fontSize = 24 + Math.floor(Math.random() * 14);
+                ctx.font = `900 ${fontSize}px 'Noto Sans KR', sans-serif`;
+                ctx.fillStyle = 'rgba(155, 8, 8, 0.9)';
+                ctx.shadowColor = 'rgba(80, 0, 0, 0.9)';
+                ctx.shadowBlur = 4;
+                ctx.fillText('살려주세요', 0, 0);
+
+                // Blood dripping from letters
+                for (let d = 0; d < 3; d++) {
+                    const dripX = Math.random() * (fontSize * 4.2);
+                    const dripLen = 12 + Math.random() * 32;
+                    ctx.strokeStyle = 'rgba(120, 4, 4, 0.82)';
+                    ctx.lineWidth = 1.5 + Math.random() * 2;
+                    ctx.beginPath();
+                    ctx.moveTo(dripX, 2);
+                    ctx.lineTo(dripX, dripLen);
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+
+            const tex = new THREE.CanvasTexture(c);
+            return tex;
+        }
+
+        function createBloodFloorTexture() {
+            const c = document.createElement('canvas');
+            c.width = 256;
+            c.height = 256;
+            const ctx = c.getContext('2d');
+
+            // Deep crimson pool base
+            ctx.fillStyle = '#3b0404';
+            ctx.fillRect(0, 0, 256, 256);
+
+            // Darker and brighter blood ripples & puddles
+            for (let i = 0; i < 28; i++) {
+                const bx = Math.random() * 256;
+                const by = Math.random() * 256;
+                const rad = 18 + Math.random() * 55;
+                const grad = ctx.createRadialGradient(bx, by, 2, bx, by, rad);
+                const bright = Math.random() > 0.5;
+                grad.addColorStop(0, bright ? 'rgba(130, 8, 8, 0.65)' : 'rgba(25, 0, 0, 0.72)');
+                grad.addColorStop(1, 'rgba(59, 4, 4, 0)');
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.arc(bx, by, rad, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            const tex = new THREE.CanvasTexture(c);
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.RepeatWrapping;
+            tex.repeat.set(MAZE_COLS, MAZE_ROWS);
+            return tex;
+        }
+
+        function build3DWorld() {
+            scene.remove(worldGroup);
+            worldGroup = new THREE.Group();
+            scene.add(worldGroup);
+            evidences = [];
+            closets = [];
+
+            const floorMat = new THREE.MeshStandardMaterial({
+                map: createBloodFloorTexture(),
+                roughness: 0.22,
+                metalness: 0.35
+            });
+            const ceilMat = new THREE.MeshStandardMaterial({ color: 0x160303, roughness: 0.95 });
+            const wallMatBlood1 = new THREE.MeshStandardMaterial({ map: createBloodWallTexture(), roughness: 0.72 });
+            const wallMatBlood2 = new THREE.MeshStandardMaterial({ map: createBloodWallTexture(), roughness: 0.72 });
+            const wallMatBlood3 = new THREE.MeshStandardMaterial({ map: createBloodWallTexture(), roughness: 0.72 });
+            const bloodMats = [wallMatBlood1, wallMatBlood2, wallMatBlood3];
+
+            const worldW = MAZE_COLS * TILE_SIZE;
+            const worldH = MAZE_ROWS * TILE_SIZE;
+
+            const floor = new THREE.Mesh(new THREE.PlaneGeometry(worldW, worldH), floorMat);
+            floor.rotation.x = -Math.PI / 2;
+            floor.position.set(worldW / 2, 0, worldH / 2);
+            worldGroup.add(floor);
+
+            const ceil = new THREE.Mesh(new THREE.PlaneGeometry(worldW, worldH), ceilMat);
+            ceil.rotation.x = Math.PI / 2;
+            ceil.position.set(worldW / 2, WALL_HEIGHT, worldH / 2);
+            worldGroup.add(ceil);
+
+            const wallGeo = new THREE.BoxGeometry(TILE_SIZE, WALL_HEIGHT, TILE_SIZE);
+            for (let r = 0; r < MAZE_ROWS; r++) {
+                for (let c = 0; c < MAZE_COLS; c++) {
+                    if (maze[r][c] === 1) {
+                        const mat = bloodMats[Math.floor(Math.random() * bloodMats.length)];
+                        const wall = new THREE.Mesh(wallGeo, mat);
+                        wall.position.set((c + 0.5) * TILE_SIZE, WALL_HEIGHT / 2, (r + 0.5) * TILE_SIZE);
+                        worldGroup.add(wall);
+                    }
+                }
+            }
+
+            // Evidence items
+            const evGeo = new THREE.OctahedronGeometry(0.38, 0);
+            const evMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xcccccc, emissiveIntensity: 0.7 });
+            for (let i = 0; i < TOTAL_EVIDENCE; i++) {
+                const pos = getRandomEmptyCell(TILE_SIZE * 2);
+                const mesh = new THREE.Mesh(evGeo, evMat);
+                mesh.position.set(pos.x, 1.1, pos.z);
+                worldGroup.add(mesh);
+                evidences.push({ x: pos.x, z: pos.z, mesh, collected: false });
+            }
+
+            // Closets (Hiding spots)
+            const closetGeo = new THREE.BoxGeometry(1.1, 2.5, 0.85);
+            const closetMat = new THREE.MeshStandardMaterial({ color: 0x2d2d2d, roughness: 0.7 });
+            for (let i = 0; i < 6; i++) {
+                const pos = getRandomEmptyCell(TILE_SIZE * 3);
+                const mesh = new THREE.Mesh(closetGeo, closetMat);
+                mesh.position.set(pos.x, 1.25, pos.z);
+                worldGroup.add(mesh);
+                closets.push({ x: pos.x, z: pos.z, mesh });
+            }
+
+            // Monster Mesh
+            const mGroup = new THREE.Group();
+            const body = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.35, 0.55, 2.4, 8),
+                new THREE.MeshStandardMaterial({ color: 0x090909, roughness: 0.9 })
+            );
+            body.position.y = 1.2;
+            const head = new THREE.Mesh(
+                new THREE.SphereGeometry(0.38, 12, 12),
+                new THREE.MeshStandardMaterial({ color: 0x111111 })
+            );
+            head.position.y = 2.55;
+            const eyeMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+            const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 6), eyeMat);
+            const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 6), eyeMat);
+            eyeL.position.set(-0.14, 2.58, 0.32);
+            eyeR.position.set(0.14, 2.58, 0.32);
+            mGroup.add(body, head, eyeL, eyeR);
+            worldGroup.add(mGroup);
+            monster.mesh = mGroup;
+        }
+
+        function drawRadar() {
+            const w = radarCanvas.width;
+            const h = radarCanvas.height;
+            const cx = w / 2;
+            const cy = h / 2;
+            const r = w / 2 - 4;
+
+            radarCtx.clearRect(0, 0, w, h);
+            radarCtx.fillStyle = '#050505';
+            radarCtx.beginPath();
+            radarCtx.arc(cx, cy, r, 0, Math.PI * 2);
+            radarCtx.fill();
+
+            radarCtx.strokeStyle = 'rgba(220,220,220,0.22)';
+            radarCtx.lineWidth = 1;
+            for (const f of [0.33, 0.66, 1]) {
+                radarCtx.beginPath();
+                radarCtx.arc(cx, cy, r * f, 0, Math.PI * 2);
+                radarCtx.stroke();
+            }
+
+            // Sweep line
+            const sweep = (performance.now() / 700) % (Math.PI * 2);
+            radarCtx.strokeStyle = 'rgba(255,255,255,0.45)';
+            radarCtx.beginPath();
+            radarCtx.moveTo(cx, cy);
+            radarCtx.lineTo(cx + Math.cos(sweep) * r, cy + Math.sin(sweep) * r);
+            radarCtx.stroke();
+
+            // Player center marker (triangle pointing forward + center dot)
+            radarCtx.fillStyle = '#34d399';
+            radarCtx.beginPath();
+            radarCtx.moveTo(cx, cy - 8);
+            radarCtx.lineTo(cx - 5, cy + 5);
+            radarCtx.lineTo(cx + 5, cy + 5);
+            radarCtx.closePath();
+            radarCtx.fill();
+
+            radarCtx.fillStyle = '#ffffff';
+            radarCtx.beginPath();
+            radarCtx.arc(cx, cy, 2.5, 0, Math.PI * 2);
+            radarCtx.fill();
+
+            // Monster blip relative to player facing direction
+            if (!isHiding) {
+                const dx = monster.x - player.x;
+                const dz = monster.z - player.z;
+                const cos = Math.cos(player.yaw);
+                const sin = Math.sin(player.yaw);
+                const rx = dx * cos - dz * sin;
+                const ry = dx * sin + dz * cos;
+                const maxRange = 28;
+                const scale = (r - 6) / maxRange;
+                let bx = cx + rx * scale;
+                let by = cy + ry * scale;
+                const distFromCenter = Math.hypot(bx - cx, by - cy);
+                if (distFromCenter > r - 6) {
+                    bx = cx + ((bx - cx) / distFromCenter) * (r - 6);
+                    by = cy + ((by - cy) / distFromCenter) * (r - 6);
+                }
+                const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 160);
+                radarCtx.fillStyle = `rgba(255, 255, 255, ${0.55 + pulse * 0.45})`;
+                radarCtx.beginPath();
+                radarCtx.arc(bx, by, 3.5 + pulse * 1.5, 0, Math.PI * 2);
+                radarCtx.fill();
+            }
+        }
+
+        function endGame(victory) {
+            gameState = 'END';
+            if (document.pointerLockElement) document.exitPointerLock?.();
+            hud.classList.add('hidden');
+            crosshair.classList.add('hidden');
+            tutorialPrompt.classList.add('hidden');
+            interactPrompt.classList.add('hidden');
+            closetOverlay.classList.add('hidden');
+            dangerOverlay.style.opacity = '0';
+
+            document.getElementById('endTitle').textContent = victory ? '생존 성공' : '게임 오버';
+            document.getElementById('endSubtitle').textContent = victory
+                ? '모든 증거물을 모아 괴물에게서 탈출했습니다!'
+                : '괴물에게 붙잡혀 목숨을 모두 잃었습니다.';
+            document.getElementById('endTime').textContent = formatTime(elapsedTime);
+            document.getElementById('endEvidence').textContent = `${collectedEvidence} / ${TOTAL_EVIDENCE}`;
+            endScreen.classList.remove('hidden');
+        }
+
+        function gameLoop(now) {
+            if (gameState !== 'PLAYING' && gameState !== 'TUTORIAL') return;
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+
+            if (gameState === 'PLAYING') {
+                elapsedTime += dt;
+                update(dt);
+            }
+
+            // Camera positioning & shake
+            const shakeX = (Math.random() - 0.5) * shakeAmount * 0.02;
+            const shakeY = (Math.random() - 0.5) * shakeAmount * 0.02;
+            camera.position.set(player.x + shakeX, (isHiding ? 1.45 : 1.7) + shakeY, player.z);
+            camera.rotation.set(player.pitch, player.yaw, 0);
+            flashlight.position.set(player.x, 1.7, player.z);
+
+            renderer.render(scene, camera);
+            drawRadar();
+            requestAnimationFrame(gameLoop);
+        }
+
+        async function refreshServerList() {
+            if (!window.__mp || !window.__mp.enabled) {
+                serverList.innerHTML = '<div class="text-center py-2 text-zinc-500">오프라인 모드 (서버 목록 비활성)</div>';
+                return;
+            }
+            const rooms = await window.__mpListRooms();
+            if (rooms.length === 0) {
+                serverList.innerHTML = '<div class="text-center py-2 text-zinc-500">열려 있는 방이 없습니다.</div>';
+                return;
+            }
+            serverList.innerHTML = rooms.map((r) => `
+                <button data-room="${r.id}" class="server-room-btn w-full flex justify-between items-center px-2 py-1.5 rounded bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-left">
+                    <span class="font-bold text-white">${r.id}</span>
+                    <span class="text-[10px] text-emerald-400">${r.count} / 5명</span>
+                </button>
+            `).join('');
+            serverList.querySelectorAll('.server-room-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    roomCodeInput.value = btn.getAttribute('data-room');
+                });
+            });
+        }
+
+        function generateRoomId() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let id = '';
+            for (let i = 0; i < 6; i++) {
+                id += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return id;
+        }
+
+        function setModeUI(mode) {
+            selectedMode = mode;
+            const active = 'py-1.5 rounded-lg text-xs font-bold bg-red-900 text-white border border-red-500';
+            const idle = 'py-1.5 rounded-lg text-xs font-bold bg-zinc-800 text-gray-300 border border-zinc-700';
+            modeSoloBtn.className = mode === 'SOLO' ? active : idle;
+            modeHostBtn.className = mode === 'HOST' ? active : idle;
+            modeJoinBtn.className = mode === 'JOIN' ? active : idle;
+            roomCodeWrap.classList.toggle('hidden', mode === 'SOLO');
+            mpStatus.textContent = mode === 'SOLO' ? '솔로 모드' : mode === 'HOST' ? '방 만들기 (ID 자동 생성)' : '방 참가';
+            if (mode === 'HOST') {
+                roomCodeInput.value = generateRoomId();
+                roomCodeInput.readOnly = true;
+            } else {
+                roomCodeInput.readOnly = false;
+            }
+            if (mode !== 'SOLO') refreshServerList();
+        }
+        modeSoloBtn.addEventListener('click', () => setModeUI('SOLO'));
+        modeHostBtn.addEventListener('click', () => setModeUI('HOST'));
+        modeJoinBtn.addEventListener('click', () => setModeUI('JOIN'));
+
+        lobbyLeaveBtn.addEventListener('click', async () => {
+            await window.__mpLeaveRoom();
+            lobbyPanel.classList.add('hidden');
+            document.getElementById('startBtn').classList.remove('hidden');
+            mpStatus.textContent = '솔로 모드';
+            refreshServerList();
+        });
+
+        lobbyStartBtn.addEventListener('click', async () => {
+            await window.__mpStartMatch();
+        });
+        async function startGame() {
+            initAudio();
+            const rawName = nicknameInput.value.trim();
+            playerNickname = rawName || '생존자_' + Math.floor(100 + Math.random() * 900);
+            hudNickname.textContent = playerNickname;
+
+            const isMP = selectedMode !== 'SOLO';
+            const mp = window.__mp;
+            const roomCode = (selectedMode === 'HOST' && !roomCodeInput.value.trim())
+                ? generateRoomId()
+                : (roomCodeInput.value.trim() || generateRoomId()).toUpperCase();
+            roomCodeInput.value = roomCode;
+
+            if (isMP && mp && mp.enabled) {
+                const newMaze = selectedMode === 'HOST' ? generateMaze(MAZE_COLS, MAZE_ROWS) : null;
+                const res = await window.__mpJoinOrHost(selectedMode, roomCode, newMaze, playerNickname);
+                if (res && res.error) {
+                    mpStatus.textContent = res.error;
+                    return;
+                }
+                lobbyPanel.classList.remove('hidden');
+                document.getElementById('startBtn').classList.add('hidden');
+                lobbyRoomId.textContent = roomCode;
+
+                mp.onRoomUpdate = (data) => {
+                    const playersObj = data.players || {};
+                    const ids = Object.keys(playersObj);
+                    lobbyCount.textContent = `${ids.length} / 5명`;
+                    lobbyPlayers.innerHTML = ids.map((id) => {
+                        const p = playersObj[id];
+                        const tag = id === data.hostId ? '👑 방장' : '참가자';
+                        return `<div class="flex justify-between bg-zinc-950/70 px-2 py-1 rounded border border-zinc-800"><span>${p.name}</span><span class="text-zinc-400 text-[10px]">${tag}</span></div>`;
+                    }).join('');
+
+                    const isHost = data.hostId === mp.userId;
+                    lobbyStartBtn.disabled = !(isHost && ids.length >= 2);
+                    lobbyStartBtn.textContent = isHost
+                        ? (ids.length >= 2 ? `게임 시작 (${ids.length}명 · 랜덤 괴물 1명)` : '게임 시작 (2명 이상 필요)')
+                        : '방장이 시작하길 대기 중...';
+
+                    if (data.status === 'PLAYING' && gameState === 'START') {
+                        mp.role = (data.monsterId === mp.userId) ? 'MONSTER' : 'SURVIVOR';
+                        maze = data.maze ? JSON.parse(data.maze) : generateMaze(MAZE_COLS, MAZE_ROWS);
+                        lobbyPanel.classList.add('hidden');
+                        beginMatch();
+                    }
+                };
+                return;
+            }
+
+            // Solo mode
+            maze = generateMaze(MAZE_COLS, MAZE_ROWS);
+            beginMatch();
+        }
+
+        function beginMatch() {
+            lives = MAX_LIVES;
+            collectedEvidence = 0;
+            elapsedTime = 0;
+            invulnerableTimer = 0;
+            shakeAmount = 0;
+            isHiding = false;
+            hideTimer = 0;
+
+            player.x = TILE_SIZE * 1.5;
+            player.z = TILE_SIZE * 1.5;
+            player.yaw = 0;
+            player.pitch = 0;
+            player.flashlightOn = false;
+            player.battery = 100;
+            player.stamina = 100;
+            player.exhausted = false;
+
+            build3DWorld();
+
+            const mPos = getRandomEmptyCell(TILE_SIZE * 7);
+            monster.x = mPos.x;
+            monster.z = mPos.z;
+            monster.targetX = mPos.x;
+            monster.targetZ = mPos.z;
+            monster.state = 'PATROL';
+            if (monster.mesh) monster.mesh.position.set(monster.x, 0, monster.z);
+
+            startScreen.classList.add('hidden');
+            endScreen.classList.add('hidden');
+            hud.classList.remove('hidden');
+            crosshair.classList.remove('hidden');
+            tutorialPrompt.classList.add('hidden');
+            hideStatus.classList.add('hidden');
+            closetOverlay.classList.add('hidden');
+            hudEvidence.textContent = `0 / ${TOTAL_EVIDENCE}`;
+            updateLivesHUD();
+            updateLighting();
+
+            gameState = 'PLAYING';
+            lastTime = performance.now();
+            requestAnimationFrame(gameLoop);
+        }
+
+        function update(dt) {
+            if (invulnerableTimer > 0) invulnerableTimer = Math.max(0, invulnerableTimer - dt);
+            if (shakeAmount > 0) shakeAmount = Math.max(0, shakeAmount - dt * 15);
+
+            // Force exit closet after 3 seconds
+            if (isHiding) {
+                hideTimer -= dt;
+                hideStatus.textContent = `🚪 옷장에 숨는 중 (${Math.max(0, hideTimer).toFixed(1)}초 후 강제 퇴장)`;
+                if (hideTimer <= 0) {
+                    isHiding = false;
+                    hideTimer = 0;
+                    hideStatus.classList.add('hidden');
+                    closetOverlay.classList.add('hidden');
+                    playTone(220, 'sawtooth', 0.15, 0.08);
+                }
+            }
+
+            // Player Movement relative to Camera yaw (WASD & Arrow Keys)
+            let isMoving = false;
+            let isSprinting = false;
+            if (!isHiding) {
+                let forward = 0;
+                let right = 0;
+                if (keys['KeyW'] || keys['ArrowUp'] || touchInput.up) forward += 1;
+                if (keys['KeyS'] || keys['ArrowDown'] || touchInput.down) forward -= 1;
+                if (keys['KeyD'] || keys['ArrowRight'] || touchInput.right) right += 1;
+                if (keys['KeyA'] || keys['ArrowLeft'] || touchInput.left) right -= 1;
+
+                if (forward !== 0 || right !== 0) {
+                    isMoving = true;
+                    const len = Math.hypot(forward, right);
+                    forward /= len;
+                    right /= len;
+
+                    const sin = Math.sin(player.yaw);
+                    const cos = Math.cos(player.yaw);
+                    const dx = (-sin * forward + cos * right);
+                    const dz = (-cos * forward - sin * right);
+
+                    if (keys['Space'] && !player.exhausted && player.stamina > 0) {
+                        isSprinting = true;
+                    }
+                    const currentSpeed = isSprinting ? player.sprintSpeed : player.speed;
+                    moveEntityWithCollision(player, dx * currentSpeed * dt, dz * currentSpeed * dt);
+                }
+            }
+
+            // Stamina drain / recovery
+            if (isSprinting) {
+                player.stamina = Math.max(0, player.stamina - dt * 34);
+                if (player.stamina <= 0) player.exhausted = true;
+            } else {
+                const regenRate = isMoving ? 14 : 24;
+                player.stamina = Math.min(100, player.stamina + dt * regenRate);
+                if (player.exhausted && player.stamina >= 30) player.exhausted = false;
+            }
+
+            // Battery drain / slow recharge (1.2x faster recharge: 1.4 * 1.2 = 1.68)
+            // Battery never reaches 0% (minimum 1%)
+            if (player.flashlightOn) {
+                player.battery = Math.max(1, player.battery - dt * 3.8);
+            } else {
+                player.battery = Math.min(100, player.battery + dt * 1.68);
+            }
+
+            // Continuous screen & radar flicker effect
+            const flicker = Math.sin(performance.now() * 0.045) * Math.cos(performance.now() * 0.11);
+            if (flicker > 0.15) {
+                radarCanvas.style.opacity = '1';
+                container.style.opacity = '1';
+                if (player.flashlightOn) {
+                    ambientLight.intensity = 1.05;
+                    hemiLight.intensity = 0.65;
+                    flashlight.intensity = 1.4;
+                    scene.fog.density = 0.025;
+                } else {
+                    ambientLight.intensity = 0.16;
+                    hemiLight.intensity = 0.12;
+                    flashlight.intensity = 0.0;
+                    scene.fog.density = 0.12;
+                }
+            } else if (flicker < -0.15) {
+                radarCanvas.style.opacity = '0.22';
+                container.style.opacity = '0.32';
+                ambientLight.intensity = 0.08;
+                hemiLight.intensity = 0.06;
+                flashlight.intensity = 0.0;
+                scene.fog.density = 0.16;
+            }
+
+            // Check nearby closet for prompt
+            let nearCloset = false;
+            if (!isHiding) {
+                for (const c of closets) {
+                    if (Math.hypot(player.x - c.x, player.z - c.z) < 2.2) {
+                        nearCloset = true;
+                        break;
+                    }
+                }
+            }
+            interactPrompt.classList.toggle('hidden', !nearCloset);
+
+            // Evidence animation & collection
+            const t = performance.now() / 500;
+            for (const ev of evidences) {
+                if (ev.collected) continue;
+                ev.mesh.rotation.y += dt * 1.8;
+                ev.mesh.position.y = 1.1 + Math.sin(t + ev.x) * 0.12;
+                if (Math.hypot(player.x - ev.x, player.z - ev.z) < 1.35) {
+                    ev.collected = true;
+                    ev.mesh.visible = false;
+                    collectedEvidence++;
+                    hudEvidence.textContent = `${collectedEvidence} / ${TOTAL_EVIDENCE}`;
+                    playTone(660, 'sine', 0.18, 0.08);
+                    if (collectedEvidence >= TOTAL_EVIDENCE) {
+                        endGame(true);
+                        return;
+                    }
+                }
+            }
+
+            // Monster AI
+            const distToPlayer = Math.hypot(player.x - monster.x, player.z - monster.z);
+            const detectRange = player.flashlightOn ? 22 : 9;
+
+            if (!isHiding && distToPlayer < detectRange) {
+                monster.state = 'CHASE';
+                monster.targetX = player.x;
+                monster.targetZ = player.z;
+            } else {
+                monster.state = 'PATROL';
+                monster.pathTimer -= dt;
+                if (monster.pathTimer <= 0 || Math.hypot(monster.targetX - monster.x, monster.targetZ - monster.z) < 1.8) {
+                    const p = getRandomEmptyCell(0);
+                    monster.targetX = p.x;
+                    monster.targetZ = p.z;
+                    monster.pathTimer = 3.5;
+                }
+            }
+
+            const speed = monster.state === 'CHASE' ? monster.chaseSpeed : monster.baseSpeed;
+            const ang = Math.atan2(monster.targetX - monster.x, monster.targetZ - monster.z);
+            moveEntityWithCollision(monster, Math.sin(ang) * speed * dt, Math.cos(ang) * speed * dt);
+            monster.mesh.position.set(monster.x, 0, monster.z);
+            monster.mesh.rotation.y = ang;
+            monster.mesh.visible = !isHiding;
+
+            // Proximity Monster Sound
+            const danger = isHiding ? 0 : Math.max(0, Math.min(1, 1 - distToPlayer / 20));
+            dangerOverlay.style.opacity = danger.toFixed(2);
+            if (!isHiding && danger > 0.08) {
+                heartbeatTimer -= dt;
+                const interval = Math.max(0.22, 0.9 - danger * 0.68);
+                if (heartbeatTimer <= 0) {
+                    playTone(55 + danger * 40, 'triangle', 0.14, 0.04 + danger * 0.22);
+                    heartbeatTimer = interval;
+                }
+            }
+
+            // Collision with Monster
+            if (!isHiding && distToPlayer < player.radius + monster.radius && invulnerableTimer <= 0) {
+                lives--;
+                updateLivesHUD();
+                shakeAmount = 14;
+                invulnerableTimer = 2.5;
+                playTone(90, 'sawtooth', 0.35, 0.15);
+                if (lives <= 0) {
+                    endGame(false);
+                    return;
+                }
+                // Return to base (start point) & recharge stamina
+                player.x = TILE_SIZE * 1.5;
+                player.z = TILE_SIZE * 1.5;
+                player.yaw = 0;
+                player.pitch = 0;
+                player.stamina = 100;
+                player.exhausted = false;
+                // Push monster away so it doesn't camp the base
+                const newPos = getRandomEmptyCell(TILE_SIZE * 8);
+                monster.x = newPos.x;
+                monster.z = newPos.z;
+                monster.state = 'PATROL';
+            }
+
+            // Update HUD
+            hudTimer.textContent = formatTime(elapsedTime);
+            flashlightIcon.textContent = player.flashlightOn ? '🔦 ON' : '🔦 OFF';
+            const bp = Math.round(player.battery);
+            batteryPercent.textContent = `${bp}%`;
+            batteryBar.style.width = `${bp}%`;
+            batteryBar.className = `h-full transition-all duration-150 ${bp < 25 ? 'bg-red-500' : 'bg-amber-400'}`;
+            const sp = Math.round(player.stamina);
+            staminaPercent.textContent = `${sp}%`;
+            staminaBar.style.width = `${sp}%`;
+            staminaBar.className = `h-full transition-all duration-100 ${player.exhausted ? 'bg-red-500' : sp < 30 ? 'bg-amber-400' : 'bg-emerald-400'}`;
+        }
+
+        // First-Person Look Controls (Pointer Lock + Fallback Drag)
+        document.addEventListener('pointerlockchange', () => {
+            isPointerLocked = document.pointerLockElement === renderer.domElement;
+        });
+
+        renderer.domElement.addEventListener('mousedown', (e) => {
+            if (gameState !== 'PLAYING' && gameState !== 'TUTORIAL') return;
+            if (e.button === 0) {
+                toggleFlashlight();
+                if (!isPointerLocked) {
+                    renderer.domElement.requestPointerLock?.();
+                }
+            } else {
+                isDraggingLook = true;
+                lastMouseX = e.clientX;
+                lastMouseY = e.clientY;
+            }
+        });
+
+        window.addEventListener('mouseup', () => { isDraggingLook = false; });
+
+        window.addEventListener('mousemove', (e) => {
+            if (gameState !== 'PLAYING' && gameState !== 'TUTORIAL') return;
+            const sensitivity = 0.0025;
+            if (isPointerLocked) {
+                player.yaw -= e.movementX * sensitivity;
+                player.pitch = Math.max(-0.8, Math.min(0.8, player.pitch - e.movementY * sensitivity));
+            } else if (isDraggingLook) {
+                player.yaw -= (e.clientX - lastMouseX) * sensitivity * 1.5;
+                player.pitch = Math.max(-0.8, Math.min(0.8, player.pitch - (e.clientY - lastMouseY) * sensitivity * 1.5));
+                lastMouseX = e.clientX;
+                lastMouseY = e.clientY;
+            }
+        });
+
+        window.addEventListener('keydown', (e) => {
+            keys[e.code] = true;
+            if (e.code === 'Space' && (gameState === 'PLAYING' || gameState === 'TUTORIAL')) e.preventDefault();
+            if (e.code === 'KeyF' && (gameState === 'PLAYING' || gameState === 'TUTORIAL')) {
+                e.preventDefault();
+                toggleFlashlight();
+            }
+            if (e.code === 'KeyE' && gameState === 'PLAYING') {
+                e.preventDefault();
+                toggleHide();
+            }
+        });
+        window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+        const bindTouch = (id, dir) => {
+            const el = document.getElementById(id);
+            el.addEventListener('touchstart', (e) => { e.preventDefault(); touchInput[dir] = true; });
+            el.addEventListener('touchend', (e) => { e.preventDefault(); touchInput[dir] = false; });
+            el.addEventListener('mousedown', () => { touchInput[dir] = true; });
+            el.addEventListener('mouseup', () => { touchInput[dir] = false; });
+            el.addEventListener('mouseleave', () => { touchInput[dir] = false; });
+        };
+        bindTouch('btnUp', 'up');
+        bindTouch('btnDown', 'down');
+        bindTouch('btnLeft', 'left');
+        bindTouch('btnRight', 'right');
+
+        document.getElementById('btnFlashlight').addEventListener('click', toggleFlashlight);
+        document.getElementById('startBtn').addEventListener('click', startGame);
+        document.getElementById('restartBtn').addEventListener('click', startGame);
+        document.getElementById('downloadBtn').addEventListener('click', () => {
+            const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = '괴물에게서_도망치기.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        });
+    </script>
+
+</body></html>
